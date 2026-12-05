@@ -6,7 +6,7 @@ Do not add unrequested features, redesign working surfaces, or broaden a refacto
 
 After meaningful changes, run type checking and the unit suite. Run lint before each commit and build only before a milestone push. Checks have a roughly three-minute limit. Browser automation is not the default: at most one bounded final smoke test per milestone, no screenshot loops, polling or pixel exploration, and no more than five browser calls. Record all unverified behavior under pending manual check in TEST_PLAN.
 
-Work on the existing main branch, commit coherent checked milestones, fetch before every normal push, and stop on remote divergence or a push error. Never force-push, rewrite history, store secrets, deploy, or create another repository.
+Work on a new branch and open a pull request; never push to `main` or merge without the owner's approval (rule from December 2026, see [AGENTS.md](../AGENTS.md); Revisions 1 to 4 worked on `main` directly). Commit coherent checked milestones, fetch before every normal push, and stop on remote divergence or a push error. Never force-push, rewrite history, store secrets, deploy, or create another repository.
 
 ## Revision Log
 

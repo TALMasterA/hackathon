@@ -1,5 +1,25 @@
 # FitIn
 
+**FitIn helps a household in a Hong Kong public-housing flat check whether its furniture fits, before anything is bought or moved.** You pick a flat (a built-in plan, or your own flat read from a Housing Authority floor-plan PDF), place furniture on a 2D plan that stays in step with a 3D view, and FitIn shows in centimetres what collides, what blocks a door, and what breaks your own spacing rules. All measuring and checking runs in the browser, in English or Traditional Chinese.
+
+It is a team project built for the **HacKU 2026** hackathon (Deep Technology Problem Statement 4, "The Capability That Hasn't Travelled") in early October 2026, by a small team (two contributors appear in the Git history). It is a working proof of concept, not a product: it was never deployed, and nothing here is professional or building-code advice. The code was written with AI coding assistants (GitHub Copilot, Claude Code) under the team's direction and review; see [AI Coding-Assistant Use](#ai-coding-assistant-use).
+
+**Tech:** Next.js 16 (App Router), React 19, TypeScript (strict), Three.js with React Three Fiber, Tailwind CSS 4, pdf.js, Vitest (463 tests). Optional AI features go through fal.ai and are off unless configured.
+
+**For AI coding agents:** read [AGENTS.md](AGENTS.md) first. [CLAUDE.md](CLAUDE.md) points to it.
+
+## Current Status
+
+Last updated 5 December 2026.
+
+- **Done (October 2026, Revision 4):** whole-flat 2D/3D furniture editor with exact rotated-footprint checks, locks, undo/redo and Before/After; Harmony 1 and demo flats; reading your own flat from a floor-plan PDF or picture; low-poly furniture models; optional AI 3D look from a photo and optional AI room reading (both via fal.ai); rule-based Design assistant; the "Lexicon & Plate" visual redesign (PR #1, merged).
+- **In progress:** nothing. The hackathon is over and the project is **finished and archived**; no further revisions are planned.
+- **Next (only if work restarts):** fix the `eslint-config-next` version below so `npm ci` and `npm run lint` work again; the team's manual checks listed under "Pending Manual Check" in [docs/TEST_PLAN.md](docs/TEST_PLAN.md) (physical phones, accessibility, a tape-measure check of a traced flat).
+- **Known problems:**
+  - `npm ci` fails on `main` with `ERESOLVE`: commit 13e0a41 reverted `eslint-config-next` to `^14.2.35`, which needs ESLint 7 or 8, while the project uses ESLint 9. `npm ci --legacy-peer-deps` installs, and then typecheck, tests and build pass, but `npm run lint` still fails because version 14 has no flat-config entry points (`eslint-config-next/core-web-vitals`). Re-applying commit 8e3213e (`eslint-config-next` 16.3.8, matching Next.js) is the likely fix; it was not tried here because this was a docs-only change.
+  - [docs/DECISIONS.md](docs/DECISIONS.md) says the visual system is recorded in `DESIGN.md`, but that file is not in the repository. [PRODUCT.md](PRODUCT.md) and `src/lib/theme.ts` are what exists.
+  - The other limits are design limits, listed under [Limitations and Error Statement](#limitations-and-error-statement).
+
 FitIn Revision 4 is an English / Traditional Chinese furniture-layout editor for non-expert households. All measurements, layout and checks run in the browser. A whole flat is shared by a touch-capable, zoomable 2D plan and a view-only-for-dragging 3D scene. The flat is picked from **Flat plan**: the Harmony 1 Option 4 preset (selected at start), the five-room demo, or **the user's own flat, read from a Housing Authority floor plan** (PDF or picture) and measured with the plan's own scale bar. It starts empty: example placements or preset library items can be added, and every item can then be moved, rotated, resized, replaced or deleted, with undo/redo. Furniture is drawn with low-poly models stretched to each checked box, and any one item can optionally get its own 3D look, made by AI from a product photo.
 
 The demo flat is a **simplified demo assumption** and the Harmony preset an **approximate, incomplete PDF trace**; neither is a measured reconstruction. A traced flat is measured from the plan's scale bar and drawn walls, so it is only as accurate as the plan and the user's check, and Housing Authority plans show a typical floor. None of them is a guarantee of real-world fit. Geometry is deterministic. Runtime AI is optional and never measures or checks anything: the photo-to-3D look (fal.ai TRELLIS) changes appearance only, and a vision model can say which rooms a plan shows, while every size comes from the drawing. Development follows the team's [judge-and-fix loop](docs/DEVELOPMENT_METHOD.md), not unrequested feature expansion.
@@ -101,6 +121,8 @@ npm ci
 npm run dev
 ```
 
+On the current `main`, plain `npm ci` stops with an `ERESOLVE` peer-dependency error (see [Current Status](#current-status)). Until that is fixed, install with `npm ci --legacy-peer-deps`.
+
 Open <http://localhost:3000>. If port 3000 is already used:
 
 ```sh
@@ -127,6 +149,10 @@ The editor, including tracing a floor plan by hand, needs no environment variabl
 | `npm run typecheck` | Strict TypeScript checking without emitting code |
 | `npm test` | Vitest watch mode |
 | `npm run test:run` | Run the automated tests once |
+
+## Deploy
+
+FitIn has **never been deployed**; it ran locally and on a booth laptop for the hackathon. It is a standard Next.js app, so `npm run build` followed by `npm run start` on any Node.js 22 host would serve it. The two AI routes (`/api/model3d`, `/api/floorplan`) need a server runtime and the environment variables under [Local Setup](#local-setup); without them the app still works and those panels say the feature is switched off. Do not deploy without the team's approval.
 
 ## Technology and Credits
 
@@ -180,12 +206,15 @@ Geometry does not import React or translation functions. Three.js polygon triang
 
 Further documentation:
 
+- [AGENTS.md](AGENTS.md): rules for AI coding agents, and the key decisions in short
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [docs/DECISIONS.md](docs/DECISIONS.md)
 - [docs/TEST_PLAN.md](docs/TEST_PLAN.md)
 - [docs/HACKATHON_COMPLIANCE.md](docs/HACKATHON_COMPLIANCE.md)
 - [docs/FLAT_DEMO_DATA.md](docs/FLAT_DEMO_DATA.md)
 - [docs/DEVELOPMENT_METHOD.md](docs/DEVELOPMENT_METHOD.md)
+- [docs/DESIGN_ASSISTANT.md](docs/DESIGN_ASSISTANT.md)
+- [PRODUCT.md](PRODUCT.md): users, purpose and product principles
 
 ## Geometry and Coordinates
 
@@ -230,6 +259,8 @@ npm run typecheck
 npm run test:run
 npm run build
 ```
+
+Latest run (5 December 2026, Node 22.23.5, after `npm ci --legacy-peer-deps`): `npm run typecheck` passes, `npm run test:run` passes 463 of 463 tests in 38 files, and `npm run build` passes; `npm run lint` fails to load the ESLint config (see [Current Status](#current-status)).
 
 The current suite has **463 tests in 38 files** (2026-10-03, after the Design assistant), covering the Design assistant (rule-based interpretation, conflicts and accumulation, heuristic generation on the demo flat, repeats, constraint-limited search, sessions with cancelled and late results, apply/undo/stale), and the floor-plan trace (drawing analysis on synthetic plans: pens, scale ticks, wall faces, openings, orientation; walls from rooms; build and validation; frames; the trace reducer; flat files; AI reply parsing, the `/api/floorplan` route with fal mocked and its client), flats as editor state (switching, voids, camera scaling, per-room-kind suggestions), furniture-model fitting/facing/mapping (including loading the committed model files), the AI-look routes with fal and fetch mocked (validation, 503 when disabled, per-IP and daily limits, status mapping, GLB streaming), the AI-look job client (polling, timeout, cancel), GLB parsing without external fetches, looks across delete/Reset/undo/replace/Remove, undo/redo granularity and limits, empty start and suggestion skip rules, plan zoom/pan/fit maths, 3D room-framing maths, rotated SAT at 0/30/45/90/135/360 degrees, contact/epsilon, penetration and clipping area, convex distance, walls/door openings/swings/envelope/height, locks and bounce-back, generic manual validation, library/baseline/change detection, flat sanity, transform consistency and bilingual templates. The latest type, unit and lint gates pass; builds pass at every pushed milestone.
 
